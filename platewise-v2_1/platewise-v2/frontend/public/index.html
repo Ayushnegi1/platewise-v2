@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c09">
+<title>PlateWise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#080c09;--s1:#0e1310;--s2:#141a15;--s3:#1c241e;
+  --br:#243028;--br2:#2e3d32;
+  --g:#5deb6a;--g2:#3bc44a;--g3:rgba(93,235,106,.08);
+  --am:#f0b055;--ab:#55c9f0;--ar:#f05555;
+  --tx:#dfeee1;--mu:#637a66;--mu2:#4a5e4d;
+  --r:10px;--sw:224px;--hh:56px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.55}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px}
+
+/* LOADER */
+#ldr{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+.ldr-logo{font-family:'Cormorant Garamond',serif;font-size:52px;font-style:italic;color:var(--g);margin-bottom:6px;letter-spacing:-.02em}
+.ldr-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin-bottom:32px}
+.ldr-bar{width:120px;height:2px;background:var(--br);border-radius:1px;overflow:hidden}
+.ldr-fill{height:100%;background:var(--g);border-radius:1px;animation:ldr 1.4s ease-in-out infinite}
+@keyframes ldr{0%{width:0;margin-left:0}50%{width:100%;margin-left:0}100%{width:0;margin-left:100%}}
+
+/* LOGIN */
+#loginPage{min-height:100vh;display:none;align-items:stretch}
+.la{flex:1;position:relative;overflow:hidden;background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px}
+.la-grid{position:absolute;inset:0;background-image:linear-gradient(var(--br) 1px,transparent 1px),linear-gradient(90deg,var(--br) 1px,transparent 1px);background-size:40px 40px;opacity:.4}
+.la-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(93,235,106,.09) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glow 6s ease-in-out infinite}
+@keyframes glow{0%,100%{transform:translate(-50%,-50%) scale(.9);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+.la-icon{font-size:72px;position:relative;z-index:1;animation:float 4s ease-in-out infinite;margin-bottom:20px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.la h1{font-family:'Cormorant Garamond',serif;font-size:58px;font-style:italic;color:var(--g);position:relative;z-index:1;line-height:1;letter-spacing:-.02em;text-align:center}
+.la-tag{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);margin-top:14px;position:relative;z-index:1;text-align:center}
+
+.lf{width:400px;flex-shrink:0;background:var(--s1);display:flex;flex-direction:column;justify-content:center;padding:52px 40px;border-left:1px solid var(--br)}
+.lf-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;margin-bottom:4px}
+.lf-sub{color:var(--mu);font-size:12px;margin-bottom:32px;letter-spacing:.02em}
+
+.tabs{display:flex;background:var(--s2);border-radius:8px;padding:3px;margin-bottom:28px}
+.tab{flex:1;background:none;border:none;color:var(--mu);padding:9px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border-radius:6px;transition:all .2s}
+.tab.on{background:var(--br2);color:var(--tx)}
+
+.f{margin-bottom:14px}
+.f label{display:block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.f input,.f select{width:100%;background:var(--s2);border:1px solid var(--br);border-radius:7px;padding:11px 12px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.f input:focus,.f select:focus{border-color:var(--g)}
+.f select option{background:var(--s2)}
+
+.btn-login{width:100%;background:var(--g);color:#071209;border:none;border-radius:8px;padding:13px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:all .2s;margin-top:4px;letter-spacing:.01em}
+.btn-login:hover{background:#7af585;transform:translateY(-1px)}.btn-login:active{transform:scale(.98)}.btn-login:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.err{background:rgba(240,85,85,.1);border:1px solid rgba(240,85,85,.25);color:var(--ar);border-radius:7px;padding:9px 12px;font-size:13px;margin-bottom:12px;display:none}
+.hint{text-align:center;margin-top:14px;font-size:11px;color:var(--mu2);line-height:1.7}
+
+/* APP */
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--s1);border-right:1px solid var(--br);display:flex;flex-direction:column;z-index:200;transition:transform .25s ease}
+.sb-head{padding:20px 18px 18px;border-bottom:1px solid var(--br);margin-bottom:12px}
+.sb-brand{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--g);letter-spacing:-.01em}
+.sb-role{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-top:2px}
+.ns{padding:12px 18px 4px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--br2);font-weight:600}
+.ni{display:flex;align-items:center;gap:9px;padding:10px 18px;color:var(--mu);cursor:pointer;font-size:13px;font-weight:500;border-left:3px solid transparent;transition:all .15s;user-select:none}
+.ni:hover{color:var(--tx);background:var(--g3)}.ni.on{color:var(--g);background:var(--g3);border-left-color:var(--g)}
+.ni-icon{font-size:15px;width:18px;text-align:center}
+.sb-foot{margin-top:auto;padding:16px 18px;border-top:1px solid var(--br);display:flex;align-items:center;gap:9px}
+.ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#071209;flex-shrink:0}
+.sb-nm{font-size:13px;font-weight:600;line-height:1.2}
+.sb-rl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em}
+.out-btn{margin-left:auto;background:none;border:none;color:var(--mu);cursor:pointer;font-size:16px;padding:3px;transition:color .2s}.out-btn:hover{color:var(--ar)}
+
+.mhdr{display:none;position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--s1);border-bottom:1px solid var(--br);align-items:center;padding:0 14px;z-index:150;gap:10px}
+.mhdr-brand{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--g);flex:1}
+.brg{background:none;border:none;color:var(--tx);cursor:pointer;font-size:22px;padding:4px}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190}
+
+.main{margin-left:var(--sw);min-height:100vh;padding:28px 32px}
+.ph{margin-bottom:24px}.ph h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.ph p{color:var(--mu);margin-top:4px;font-size:13px}
+.ph-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* STAT CARDS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--s2);border:1px solid var(--br);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.sc:hover{transform:translateY(-2px);border-color:var(--br2)}
+.sc::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.06}
+.sc:nth-child(1)::before{background:var(--g)}.sc:nth-child(2)::before{background:var(--am)}.sc:nth-child(3)::before{background:var(--ab)}.sc:nth-child(4)::before{background:var(--ar)}
+.sc-l{font-size:9px;text-transform:uppercase;letter-spacing:.13em;color:var(--mu);margin-bottom:10px;font-weight:600}
+.sc-v{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1}
+.sc:nth-child(1) .sc-v{color:var(--g)}.sc:nth-child(2) .sc-v{color:var(--am)}.sc:nth-child(3) .sc-v{color:var(--ab)}.sc:nth-child(4) .sc-v{color:var(--ar)}
+.sc-s{font-size:11px;color:var(--mu);margin-top:4px}
+
+/* PANELS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--s2);border:1px solid var(--br);border-radius:var(--r);padding:20px}
+.pt{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mu);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.pt-dot{width:5px;height:5px;border-radius:50%;background:var(--g);flex-shrink:0}
+.ch{position:relative;height:188px}
+
+/* TABLES */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:460px}
+th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu);padding:0 10px 10px;border-bottom:1px solid var(--br);font-weight:600;white-space:nowrap}
+td{padding:10px;font-size:13px;border-bottom:1px solid rgba(36,48,40,.7);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(93,235,106,.025)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;letter-spacing:.02em}
+.bg{background:rgba(93,235,106,.12);color:var(--g)}.bo{background:rgba(240,176,85,.12);color:var(--am)}.br{background:rgba(240,85,85,.12);color:var(--ar)}.bb{background:rgba(85,201,240,.12);color:var(--ab)}
+
+/* BUTTONS */
+.btn{background:var(--g);color:#071209;border:none;border-radius:7px;padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{background:#7af585}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-o{background:none;border:1px solid var(--br);color:var(--tx);border-radius:7px;padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-o:hover{border-color:var(--g);color:var(--g)}
+.btn-d{background:rgba(240,85,85,.1);color:var(--ar);border:1px solid rgba(240,85,85,.2);border-radius:7px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.btn-d:hover{background:rgba(240,85,85,.18)}
+
+/* PROGRESS */
+.prog{height:4px;background:var(--br);border-radius:2px;overflow:hidden;margin-top:6px}
+.prog-f{height:100%;border-radius:2px;background:var(--g);transition:width .7s ease}
+
+/* QR */
+#qr-reader{border-radius:8px;overflow:hidden}
+#qr-reader video{width:100%!important;border-radius:8px}
+.scan-ph{text-align:center;padding:24px;color:var(--mu);font-size:13px}
+.qr-res{margin-top:12px;padding:11px 13px;border-radius:7px;background:rgba(93,235,106,.07);border:1px solid rgba(93,235,106,.18);font-size:13px;display:none}
+.sensor{border:2px dashed var(--br);border-radius:var(--r);padding:26px 18px;text-align:center;cursor:pointer;transition:all .3s}
+.sensor.pulse{border-color:var(--g);background:rgba(93,235,106,.04);animation:sp 1.5s ease-in-out infinite}
+@keyframes sp{0%,100%{box-shadow:0 0 0 0 rgba(93,235,106,.2)}50%{box-shadow:0 0 0 10px rgba(93,235,106,0)}}
+.s-icon{font-size:44px;margin-bottom:10px}.s-val{font-family:'Cormorant Garamond',serif;font-size:46px;color:var(--g);margin:6px 0;display:none}.s-txt{color:var(--mu);font-size:13px}
+
+/* MEETINGS */
+.mc{background:var(--s3);border:1px solid var(--br);border-radius:9px;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:border-color .2s}
+.mc:hover{border-color:rgba(93,235,106,.25)}
+.mc-dt{width:46px;height:46px;border-radius:8px;flex-shrink:0;background:rgba(93,235,106,.08);border:1px solid rgba(93,235,106,.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mc-day{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--g);line-height:1;font-weight:600}
+.mc-mon{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.mc-info{flex:1;min-width:0}.mc-tl{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-mt{font-size:11px;color:var(--mu);margin-top:3px}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.mbg.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--br2);border-radius:12px;padding:28px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;margin-bottom:22px}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+/* MISC */
+.srch{background:var(--s2);border:1px solid var(--br);border-radius:7px;padding:8px 12px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:100%;max-width:220px;transition:border-color .2s}
+.srch:focus{border-color:var(--g)}
+.toast{position:fixed;bottom:20px;right:20px;left:20px;max-width:320px;margin:0 auto;background:var(--s1);border:1px solid var(--g);border-radius:9px;padding:11px 15px;display:flex;align-items:center;gap:9px;font-size:13px;z-index:3000;transform:translateY(70px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.api-dot{position:fixed;top:10px;right:12px;z-index:9000;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid;pointer-events:none}
+.api-dot.on{background:rgba(93,235,106,.1);color:var(--g);border-color:rgba(93,235,106,.28)}.api-dot.off{background:rgba(240,85,85,.1);color:var(--ar);border-color:rgba(240,85,85,.28)}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(36,48,40,.6)}.rank-row:last-child{border-bottom:none}
+.rn{font-family:'Cormorant Garamond',serif;font-size:20px;width:22px;text-align:center;color:var(--mu)}.gold{color:#ffd700}.silver{color:#c0c0c0}.bronze{color:#cd7f32}
+.page{display:none}.page.on{display:block}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+@media(max-width:680px){
+  :root{--sw:236px}
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.ovl.open{display:block}
+  .mhdr{display:flex}.main{margin-left:0;padding:68px 14px 22px}
+  .stats{grid-template-columns:1fr 1fr}.la{display:none}.lf{width:100%;padding:36px 20px}
+  .ph h1{font-size:26px}.toast{left:14px;right:14px;bottom:14px}.sc-v{font-size:26px}
+  .modal{padding:20px 16px}.srch{max-width:100%}.ph-row{flex-direction:column;align-items:flex-start!important}
+}
+@media(max-width:360px){.stats{grid-template-columns:1fr}.lf{padding:28px 14px}}
+</style>
+</head>
+<body>
+
+<div id="ldr">
+  <div class="ldr-logo">PlateWise</div>
+  <div class="ldr-sub">Smart Food Waste Management</div>
+  <div class="ldr-bar"><div class="ldr-fill"></div></div>
+</div>
+
+<div class="api-dot off" id="apiDot">● connecting</div>
+
+<!-- LOGIN -->
+<div id="loginPage" style="display:none;flex-direction:row">
+  <div class="la">
+    <div class="la-grid"></div>
+    <div class="la-glow"></div>
+    <div class="la-icon">🌿</div>
+    <h1>PlateWise</h1>
+    <p class="la-tag">Smart Food Waste Management</p>
+  </div>
+  <div class="lf">
+    <div class="lf-title">Welcome back</div>
+    <div class="lf-sub">Sign in to your PlateWise account</div>
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('student')">Student</button>
+      <button class="tab"    onclick="switchTab('admin')">Admin</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <div class="f"><label>Username</label><input type="text" id="lu" placeholder="e.g. student" autocomplete="username"></div>
+    <div class="f"><label>Password</label><input type="password" id="lp" placeholder="Enter your password" autocomplete="current-password"></div>
+    <button class="btn-login" id="lBtn" onclick="doLogin()">Sign In →</button>
+    <p class="hint">Demo accounts<br><strong style="color:var(--tx)">student</strong> / pass123 &nbsp;·&nbsp; <strong style="color:var(--tx)">admin</strong> / admin123</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="mhdr">
+    <button class="brg" onclick="toggleSB()">☰</button>
+    <div class="mhdr-brand">PlateWise</div>
+    <div class="ava" id="mAva" style="width:28px;height:28px;font-size:11px">U</div>
+  </div>
+  <div class="ovl" id="ovl" onclick="closeSB()"></div>
+
+  <nav class="sidebar" id="sb">
+    <div class="sb-head"><div class="sb-brand">PlateWise</div><div class="sb-role" id="sbRole">Student Portal</div></div>
+    <div id="stuNav">
+      <div class="ns">Overview</div>
+      <div class="ni on" onclick="go('dash')"><span class="ni-icon">📊</span>Dashboard</div>
+      <div class="ns">Tools</div>
+      <div class="ni" onclick="go('scan')"><span class="ni-icon">📷</span>QR Scanner</div>
+      <div class="ni" onclick="go('hist')"><span class="ni-icon">📋</span>My History</div>
+      <div class="ns">Appointments</div>
+      <div class="ni" onclick="go('meet')"><span class="ni-icon">📅</span>My Meetings</div>
+    </div>
+    <div id="admNav" style="display:none">
+      <div class="ns">Admin</div>
+      <div class="ni on" onclick="go('adash')"><span class="ni-icon">🏛️</span>Dashboard</div>
+      <div class="ni" onclick="go('astud')"><span class="ni-icon">👥</span>Students</div>
+      <div class="ns">Management</div>
+      <div class="ni" onclick="go('ameet')"><span class="ni-icon">📅</span>Meetings</div>
+      <div class="ni" onclick="go('arep')"><span class="ni-icon">📈</span>Reports</div>
+    </div>
+    <div class="sb-foot">
+      <div class="ava" id="sbAva">U</div>
+      <div><div class="sb-nm" id="sbNm">User</div><div class="sb-rl" id="sbRl">Student</div></div>
+      <button class="out-btn" onclick="doLogout()" title="Sign out">⏻</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- STUDENT DASHBOARD -->
+    <div id="page-dash" class="page on">
+      <div class="ph"><h1>Good morning, <span id="dNm">—</span> 🌱</h1><p>Your food waste summary for this week</p></div>
+      <div class="stats">
+        <div class="sc"><div class="sc-l">This Week</div><div class="sc-v" id="sW">—</div><div class="sc-s">grams wasted</div></div>
+        <div class="sc"><div class="sc-l">Today</div><div class="sc-v" id="sT">—</div><div class="sc-s">grams today</div></div>
+        <div class="sc"><div class="sc-l">Daily Avg</div><div class="sc-v" id="sA">—</div><div class="sc-s">this week</div></div>
+        <div class="sc"><div class="sc-l">Rank</div><div class="sc-v" id="sRk">—</div><div class="sc-s">among students</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="pt"><span class="pt-dot"></span>Daily Waste This Week (grams)</div><div class="ch"><canvas id="wCh"></canvas></div></div>
+        <div class="panel">
+          <div class="pt"><span class="pt-dot" style="background:var(--am)"></span>Goal Progress</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Reduction Goal</span><span id="gPct" style="color:var(--g)">0%</span></div>
+          <div class="prog"><div class="prog-f" id="gBar" style="width:0%"></div></div>
+          <p style="font-size:11px;color:var(--mu);margin-top:5px">Target: under 150g per day average</p>
+          <div style="margin-top:20px"><div class="pt" style="margin-bottom:10px"><span class="pt-dot" style="background:var(--ab)"></span>Next Meeting</div><div id="nmW"><p style="color:var(--mu);font-size:13px">No upcoming meetings.</p></div></div>
+          <div style="margin-top:20px"><div class="pt" style="margin-bottom:8px"><span class="pt-dot" style="background:var(--ar)"></span>Tips</div>
+          <div style="font-size:12px;color:var(--mu);line-height:2">🍽 Take smaller portions first<br>⏰ Eat at scheduled meal times<br>🥗 Choose fresh over packaged food<br>📊 Check your weekly trends</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR SCANNER -->
+    <div id="page-scan" class="page">
+      <div class="ph"><h1>QR Scanner &amp; Sensor</h1><p>Scan QR → plate on sensor → confirm</p></div>
+      <div class="g2">
+        <div class="panel">
+          <div class="pt"><span class="pt-dot"></span>Step 1 — Scan Student QR Code</div>
+          <div class="scan-ph" id="scanPh"><div style="font-size:36px;margin-bottom:10px">📷</div><p>Tap Start Camera to begin</p></div>
+          <div id="qr-reader"></div>
+          <div class="qr-res" id="qrRes"></div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+            <button class="btn" onclick="startScan()" id="scanBtn">Start Camera</button>
+            <button class="btn-o" onclick="demoScan()">Demo Scan</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="pt"><span class="pt-dot" style="background:var(--am)"></span>Step 2 — Sensor Weight</div>
+          <div class="sensor" id="senEl" onclick="demoWeigh()">
+            <div class="s-icon">⚖️</div>
+            <div class="s-val" id="senVal">0g</div>
+            <p class="s-txt" id="senTxt">Scan QR code first, then place plate on sensor</p>
+            <p style="font-size:10px;color:var(--br2);margin-top:7px">Click to simulate weighing</p>
+          </div>
+          <div id="wRes" style="display:none;margin-top:13px">
+            <div style="background:rgba(93,235,106,.07);border:1px solid rgba(93,235,106,.18);border-radius:9px;padding:14px">
+              <div style="font-size:9px;color:var(--mu);letter-spacing:.1em;margin-bottom:5px">WASTE RECORDED</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--g)" id="fW">—</div>
+              <div style="font-size:12px;color:var(--mu);margin-top:4px" id="fU">—</div>
+              <button class="btn" style="margin-top:10px;width:100%" onclick="confirmRec()">✓ Confirm &amp; Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="pt"><span class="pt-dot" style="background:var(--ab)"></span>Recent Scan Logs</div>
+        <div class="tw"><table><thead><tr><th>Student</th><th>Time</th><th>Waste</th><th>Level</th></tr></thead><tbody id="scanLog"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="page-hist" class="page">
+      <div class="ph"><h1>My Waste History</h1><p>All your recorded entries</p></div>
+      <div class="panel"><div class="tw"><table><thead><tr><th>Date</th><th>Meal</th><th>Waste (g)</th><th>Level</th></tr></thead><tbody id="histTbl"></tbody></table></div></div>
+    </div>
+
+    <!-- STUDENT MEETINGS -->
+    <div id="page-meet" class="page">
+      <div class="ph"><h1>My Meetings</h1><p>Scheduled sessions with the warden</p></div>
+      <div id="mList"></div>
+      <div id="noM" style="text-align:center;padding:50px;color:var(--mu);display:none"><div style="font-size:44px;margin-bottom:14px">📅</div><p>No meetings scheduled yet.</p></div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="page-adash" class="page">
+      <div class="ph"><h1>Admin Dashboard 🏛️</h1><p>Campus-wide food waste overview</p></div>
+      <div class="stats">
+        <div class="sc"><div class="sc-l">Students</div><div class="sc-v" id="aStu">—</div><div class="sc-s">Registered</div></div>
+        <div class="sc"><div class="sc-l">Avg Today</div><div class="sc-v" id="aAvg">—</div><div class="sc-s">g per student</div></div>
+        <div class="sc"><div class="sc-l">Meetings</div><div class="sc-v" id="aMt">—</div><div class="sc-s">Upcoming</div></div>
+        <div class="sc"><div class="sc-l">High Waste</div><div class="sc-v" id="aAl">—</div><div class="sc-s">Alerts</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="pt"><span class="pt-dot"></span>Campus Waste Trend</div><div class="ch"><canvas id="aCh"></canvas></div></div>
+        <div class="panel"><div class="pt"><span class="pt-dot" style="background:var(--am)"></span>Top Wasters This Week</div><div id="topL"></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN STUDENTS -->
+    <div id="page-astud" class="page">
+      <div class="ph ph-row" style="margin-bottom:20px">
+        <div><h1>Students</h1><p>Monitor all student profiles</p></div>
+        <input class="srch" placeholder="Search name or ID…" oninput="filterStu(this.value)">
+      </div>
+      <div class="panel"><div class="tw"><table><thead><tr><th>Student</th><th>ID</th><th>Room</th><th>Week (g)</th><th>Avg/day</th><th>Status</th><th></th></tr></thead><tbody id="stuTbl"></tbody></table></div></div>
+    </div>
+
+    <!-- ADMIN MEETINGS -->
+    <div id="page-ameet" class="page">
+      <div class="ph ph-row" style="margin-bottom:20px">
+        <div><h1>Meetings</h1><p>Schedule &amp; manage sessions</p></div>
+        <button class="btn" onclick="openM()">+ Schedule</button>
+      </div>
+      <div id="aMList"></div>
+    </div>
+
+    <!-- ADMIN REPORTS -->
+    <div id="page-arep" class="page">
+      <div class="ph"><h1>Reports</h1><p>Detailed waste analytics</p></div>
+      <div class="g2">
+        <div class="panel"><div class="pt"><span class="pt-dot"></span>Avg Waste by Day of Week</div><div class="ch"><canvas id="rC1"></canvas></div></div>
+        <div class="panel"><div class="pt"><span class="pt-dot" style="background:var(--am)"></span>Avg Waste by Meal Type</div><div class="ch"><canvas id="rC2"></canvas></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MEETING MODAL -->
+<div class="mbg" id="mBg">
+  <div class="modal">
+    <h3>Schedule Meeting</h3>
+    <div class="f"><label>Student</label><select id="mStu"><option value="">Select student…</option></select></div>
+    <div class="f"><label>Date &amp; Time</label><input type="datetime-local" id="mDT"></div>
+    <div class="f"><label>Topic</label><input type="text" id="mTopic" placeholder="e.g. Waste Reduction Plan"></div>
+    <div class="f"><label>Location</label><input type="text" id="mLoc" value="Warden's Office"></div>
+    <div class="mf"><button class="btn-o" onclick="closeM()">Cancel</button><button class="btn" id="savMBtn" onclick="saveMeet()">Schedule</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="tI">✅</span><span id="tM">Done</span></div>
+
+<script>
+const BASE='/api';
+let CU=null,TOK=localStorage.getItem('pw_t'),qrs=null,sid=null,pw=null;
+let wC=null,aC=null,rC1=null,rC2=null,allS=[],logs=[];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+async function api(method,path,body){
+  const r=await fetch(BASE+path,{method,headers:{'Content-Type':'application/json',...(TOK?{'Authorization':'Bearer '+TOK}:{})}, ...(body!==undefined?{body:JSON.stringify(body)}:{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'HTTP '+r.status);
+  return d;
+}
+
+async function boot(){
+  try{await fetch(BASE+'/health');setDot(true)}catch{setDot(false)}
+  if(TOK){try{CU=await api('GET','/auth/me');hideLdr();return launch()}catch{localStorage.removeItem('pw_t');TOK=null}}
+  hideLdr();document.getElementById('loginPage').style.display='flex';
+}
+function hideLdr(){const l=document.getElementById('ldr');l.style.opacity='0';setTimeout(()=>l.style.display='none',450)}
+function setDot(on){const d=document.getElementById('apiDot');d.textContent=on?'● API Online':'● Demo Mode';d.className='api-dot '+(on?'on':'off')}
+
+let lm='student';
+function switchTab(m){lm=m;document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',(i===0&&m==='student')||(i===1&&m==='admin')))}
+
+async function doLogin(){
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  const e=document.getElementById('loginErr'),b=document.getElementById('lBtn');
+  e.style.display='none';
+  if(!u||!p){e.style.display='block';e.textContent='Please enter username and password.';return}
+  b.disabled=true;b.textContent='Signing in…';
+  try{
+    const d=await api('POST','/auth/login',{username:u,password:p});
+    if(lm==='admin'&&d.user.role!=='admin') throw new Error('This account does not have admin privileges.');
+    if(lm==='student'&&d.user.role==='admin') throw new Error('Please use the Admin tab.');
+    TOK=d.token;localStorage.setItem('pw_t',TOK);CU=d.user;
+    document.getElementById('loginPage').style.display='none';launch();
+  }catch(er){e.style.display='block';e.textContent=er.message}
+  finally{b.disabled=false;b.textContent='Sign In →'}
+}
+
+function doLogout(){
+  TOK=null;CU=null;localStorage.removeItem('pw_t');stopScan();
+  [wC,aC,rC1,rC2].forEach(c=>c?.destroy());wC=aC=rC1=rC2=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+}
+
+function launch(){
+  const adm=CU.role==='admin';
+  document.getElementById('app').style.display='block';
+  document.getElementById('stuNav').style.display=adm?'none':'block';
+  document.getElementById('admNav').style.display=adm?'block':'none';
+  document.getElementById('sbRole').textContent=adm?'Admin Portal':'Student Portal';
+  const fn=CU.fullName||CU.full_name||'';
+  document.getElementById('sbNm').textContent=fn.split(' ')[0];
+  document.getElementById('sbRl').textContent=adm?'Administrator':'Student';
+  const i=fn[0]||'U';
+  document.getElementById('sbAva').textContent=i;document.getElementById('mAva').textContent=i;
+  if(adm){go('adash');loadADash();loadStuTbl();loadAMeets();fillStuSel()}
+  else{go('dash');document.getElementById('dNm').textContent=fn.split(' ')[0];loadDash();loadHist();loadMeets()}
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+id)?.classList.add('on');
+  document.querySelectorAll('.ni').forEach(el=>{if(el.getAttribute('onclick')?.includes("'"+id+"'"))el.classList.add('on')});
+  closeSB();
+  if(id==='arep')loadRep();if(id==='scan')renderLog();if(id==='hist')loadHist();if(id==='meet')loadMeets();
+}
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('ovl').classList.toggle('open')}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('ovl').classList.remove('open')}
+
+function cO(x={}){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.025)'},ticks:{color:'#637a66',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.025)'},ticks:{color:'#637a66',font:{size:10}},beginAtZero:true}},...x}}
+
+async function loadDash(){
+  try{
+    const[st,wk]=await Promise.all([api('GET','/waste/my/stats'),api('GET','/waste/my/week')]);
+    document.getElementById('sW').textContent=st.week_total+'g';
+    document.getElementById('sT').textContent=st.today_total+'g';
+    document.getElementById('sA').textContent=st.week_avg+'g';
+    document.getElementById('sRk').textContent=st.rank?'#'+st.rank:'#—';
+    const pct=Math.max(0,Math.min(100,Math.round((1-st.week_avg/300)*100)));
+    document.getElementById('gPct').textContent=pct+'%';
+    document.getElementById('gBar').style.width=pct+'%';
+    document.getElementById('gBar').style.background=pct>70?'var(--g)':pct>40?'var(--am)':'var(--ar)';
+    const today=new Date(),labs=[],vals=[];
+    for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];labs.push(DAYS[(d.getDay()+6)%7]);const f=wk.find(r=>r.day===k);vals.push(f?parseFloat(f.total_grams):0)}
+    if(wC)wC.destroy();
+    wC=new Chart(document.getElementById('wCh'),{type:'bar',data:{labels:labs,datasets:[{label:'Waste (g)',data:vals,backgroundColor:vals.map(v=>v>200?'rgba(240,85,85,.6)':v>100?'rgba(240,176,85,.6)':'rgba(93,235,106,.6)'),borderColor:vals.map(v=>v>200?'#f05555':v>100?'#f0b055':'#5deb6a'),borderWidth:1,borderRadius:5}]},options:cO()});
+    loadMeets(true);
+  }catch(e){console.warn(e.message);['sW','sT','sA','sRk'].forEach((id,i)=>document.getElementById(id).textContent=['980g','140g','140g','#2'][i])}
+}
+
+function startScan(){
+  if(qrs){stopScan();return}
+  document.getElementById('scanPh').style.display='none';
+  qrs=new Html5Qrcode('qr-reader');
+  qrs.start({facingMode:'environment'},{fps:10,qrbox:{width:200,height:200}},onScanOK,()=>{}).catch(()=>{toast('⚠️','Camera denied — use Demo Scan');document.getElementById('scanPh').style.display='block';document.getElementById('scanPh').innerHTML='<div style="font-size:28px;margin-bottom:8px">🚫</div><p style="color:var(--ar)">Camera denied</p>';qrs=null});
+  document.getElementById('scanBtn').textContent='Stop Camera';
+}
+function stopScan(){if(qrs){qrs.stop().catch(()=>{}).finally(()=>{qrs=null});document.getElementById('qr-reader').innerHTML='';document.getElementById('scanPh').style.display='block';document.getElementById('scanPh').innerHTML='<div style="font-size:36px;margin-bottom:10px">📷</div><p>Tap Start Camera to begin</p>';document.getElementById('scanBtn').textContent='Start Camera'}}
+function onScanOK(data){stopScan();handleQR(data)}
+
+async function demoScan(){const qt=CU.qrToken||CU.qr_token;if(!qt){toast('⚠️','No QR token');return}await handleQR(qt)}
+
+async function handleQR(qrToken){
+  const el=document.getElementById('qrRes');
+  try{
+    const d=await api('POST','/waste/session/start',{qrToken,sensorId:'SENSOR-01'});
+    sid=d.sessionId;el.style.display='block';
+    el.innerHTML='<span style="color:var(--g)">✓ Identified:</span> '+d.user.fullName+' ('+d.user.studentId+')';
+    document.getElementById('senTxt').textContent='Place your plate on the sensor';toast('✅','QR Scanned: '+d.user.fullName);
+  }catch{sid='demo';el.style.display='block';el.innerHTML='<span style="color:var(--g)">✓ Demo:</span> '+(CU.fullName||CU.full_name);document.getElementById('senTxt').textContent='Place your plate on the sensor';toast('✅','QR scanned (demo mode)')}
+}
+
+function demoWeigh(){
+  if(!sid){toast('⚠️','Scan a QR code first');return}
+  const el=document.getElementById('senEl'),v=document.getElementById('senVal'),t=document.getElementById('senTxt');
+  el.classList.add('pulse');v.style.display='none';t.textContent='Weighing…';
+  let n=0;const tmr=setInterval(()=>{v.style.display='block';v.textContent=Math.floor(Math.random()*280+30)+'g';n++;
+    if(n>8){clearInterval(tmr);pw=Math.floor(Math.random()*240+50);v.textContent=pw+'g';el.classList.remove('pulse');t.textContent='Weighing complete';
+      const wr=document.getElementById('wRes');wr.style.display='block';document.getElementById('fW').textContent=pw+'g';document.getElementById('fU').textContent=CU.fullName||CU.full_name}},200);
+}
+
+async function confirmRec(){
+  if(!sid||!pw)return;
+  try{
+    if(sid!=='demo')await api('POST','/waste/session/confirm',{sessionId:sid});
+    logs.unshift({name:CU.fullName||CU.full_name,time:new Date().toLocaleTimeString(),grams:pw});
+    document.getElementById('wRes').style.display='none';document.getElementById('qrRes').style.display='none';
+    document.getElementById('senVal').style.display='none';document.getElementById('senTxt').textContent='Scan QR code first, then place plate on sensor';
+    sid=null;pw=null;renderLog();loadDash();toast('✅','Waste record saved!');
+  }catch(e){toast('❌',e.message)}
+}
+function renderLog(){const tb=document.getElementById('scanLog');if(!tb)return;tb.innerHTML=logs.slice(0,8).map(l=>`<tr><td>${l.name}</td><td style="color:var(--mu)">${l.time}</td><td><strong>${l.grams}g</strong></td><td><span class="badge ${l.grams>200?'br':l.grams>100?'bo':'bg'}">${l.grams>200?'High':l.grams>100?'Med':'Low'}</span></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mu);text-align:center;padding:20px">No scans yet</td></tr>'}
+
+async function loadHist(){
+  try{const{data}=await api('GET','/waste/my/history?limit=40');document.getElementById('histTbl').innerHTML=data.map(r=>`<tr><td>${new Date(r.recorded_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td><td style="text-transform:capitalize">${r.meal_type}</td><td><strong>${parseFloat(r.weight_grams).toFixed(0)}g</strong></td><td><span class="badge ${r.weight_grams>200?'br':r.weight_grams>100?'bo':'bg'}">${r.weight_grams>200?'High':r.weight_grams>100?'Medium':'Low'}</span></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mu);text-align:center;padding:30px">No records yet</td></tr>'}catch{}
+}
+
+async function loadMeets(widgetOnly=false){
+  try{
+    const ms=await api('GET','/meetings/my');ms.sort((a,b)=>new Date(a.scheduledAt)-new Date(b.scheduledAt));
+    if(!widgetOnly){
+      const c=document.getElementById('mList'),n=document.getElementById('noM');
+      if(!ms.length){c.innerHTML='';n.style.display='block'}
+      else{n.style.display='none';c.innerHTML=ms.map(m=>{const d=new Date(m.scheduledAt),p=d<new Date();return`<div class="mc"><div class="mc-dt" style="${p?'opacity:.4':''}"><div class="mc-day">${d.getDate()}</div><div class="mc-mon">${d.toLocaleString('default',{month:'short'})}</div></div><div class="mc-info"><div class="mc-tl">${m.topic}</div><div class="mc-mt">🕐 ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · 📍 ${m.location}</div></div><span class="badge ${p?'bb':'bg'}">${p?'Done':'Upcoming'}</span></div>`}).join('')}
+    }
+    const up=ms.filter(m=>new Date(m.scheduledAt)>=new Date()),el=document.getElementById('nmW');
+    if(el){if(up.length){const m=up[0],d=new Date(m.scheduledAt);el.innerHTML=`<div style="display:flex;align-items:center;gap:11px"><div class="mc-dt"><div class="mc-day">${d.getDate()}</div><div class="mc-mon">${d.toLocaleString('default',{month:'short'})}</div></div><div><div style="font-size:13px;font-weight:600">${m.topic}</div><div style="font-size:11px;color:var(--mu)">${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${m.location}</div></div></div>`}else el.innerHTML='<p style="color:var(--mu);font-size:13px">No upcoming meetings.</p>'}
+  }catch{}
+}
+
+async function loadADash(){
+  try{
+    const[ov,ms]=await Promise.all([api('GET','/waste/admin/overview'),api('GET','/meetings')]);
+    document.getElementById('aStu').textContent=ov.totalStudents||'—';
+    const last=ov.daily[ov.daily.length-1];document.getElementById('aAvg').textContent=last?last.avg_grams+'g':'—';
+    document.getElementById('aMt').textContent=ms.filter(m=>m.status==='upcoming').length;
+    document.getElementById('aAl').textContent=ov.topWasters.filter(w=>w.week_total>1000).length;
+    const today=new Date(),labs=[],vals=[];
+    for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0],f=ov.daily.find(r=>r.day===k);labs.push(DAYS[(d.getDay()+6)%7]);vals.push(f?parseFloat(f.avg_grams):0)}
+    if(aC)aC.destroy();
+    aC=new Chart(document.getElementById('aCh'),{type:'line',data:{labels:labs,datasets:[{label:'Avg g/student',data:vals,borderColor:'#5deb6a',backgroundColor:'rgba(93,235,106,.06)',fill:true,tension:.4,pointBackgroundColor:'#5deb6a',pointRadius:4}]},options:cO()});
+    document.getElementById('topL').innerHTML=ov.topWasters.slice(0,5).map((w,i)=>{const cl=['gold','silver','bronze'][i]||'';return`<div class="rank-row"><div class="rn ${cl}">${i+1}</div><div class="ava" style="width:26px;height:26px;font-size:10px">${(w.full_name||'?')[0]}</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.full_name}</div><div style="font-size:10px;color:var(--mu)">${w.student_id||'—'}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:13px;font-weight:600;color:${w.week_total>1000?'var(--ar)':w.week_total>600?'var(--am)':'var(--g)'}">${w.week_total}g</div><div style="font-size:10px;color:var(--mu)">this week</div></div></div>`}).join('');
+  }catch(e){console.warn(e.message)}
+}
+
+async function loadStuTbl(filter=''){
+  try{
+    if(!allS.length)allS=await api('GET','/waste/admin/students');
+    const list=filter?allS.filter(s=>(s.full_name||'').toLowerCase().includes(filter.toLowerCase())||(s.student_id||'').toLowerCase().includes(filter.toLowerCase())):allS;
+    document.getElementById('stuTbl').innerHTML=list.map(s=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="ava" style="width:24px;height:24px;font-size:10px">${(s.full_name||'?')[0]}</div>${s.full_name}</div></td><td style="color:var(--mu)">${s.student_id||'—'}</td><td style="color:var(--mu)">${s.room_number||'—'}</td><td><strong>${s.week_total}g</strong></td><td style="color:${s.week_avg>200?'var(--ar)':s.week_avg>120?'var(--am)':'var(--g)'}">${s.week_avg}g</td><td><span class="badge ${s.week_avg>200?'br':s.week_avg>120?'bo':'bg'}">${s.week_avg>200?'High Risk':s.week_avg>120?'Monitor':'Good'}</span></td><td><button class="btn" onclick="qMeet('${s.id}')">Schedule</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mu);text-align:center;padding:30px">No students found</td></tr>';
+  }catch{}
+}
+function filterStu(v){loadStuTbl(v)}
+function qMeet(uid){document.getElementById('mStu').value=uid;openM()}
+
+async function fillStuSel(){
+  try{const us=await api('GET','/users');const s=document.getElementById('mStu');s.innerHTML='<option value="">Select student…</option>'+us.filter(u=>u.role==='student').map(u=>`<option value="${u.id}">${u.full_name} (${u.student_id||u.username})</option>`).join('')}catch{}
+}
+
+function openM(){const d=new Date();d.setDate(d.getDate()+1);d.setHours(10,0,0,0);document.getElementById('mDT').value=d.toISOString().slice(0,16);document.getElementById('mTopic').value='';document.getElementById('mLoc').value="Warden's Office";document.getElementById('mBg').classList.add('open')}
+function closeM(){document.getElementById('mBg').classList.remove('open')}
+
+async function saveMeet(){
+  const si=document.getElementById('mStu').value,dt=document.getElementById('mDT').value,tp=document.getElementById('mTopic').value.trim(),loc=document.getElementById('mLoc').value.trim();
+  if(!si||!dt||!tp||!loc){toast('⚠️','Fill in all fields');return}
+  const b=document.getElementById('savMBtn');b.disabled=true;b.textContent='Saving…';
+  try{await api('POST','/meetings',{studentId:si,scheduledAt:new Date(dt).toISOString(),topic:tp,location:loc});closeM();allS=[];await loadAMeets();await loadADash();toast('✅','Meeting scheduled!')}
+  catch(e){toast('❌',e.message)}finally{b.disabled=false;b.textContent='Schedule'}
+}
+
+async function loadAMeets(){
+  try{
+    const ms=await api('GET','/meetings');ms.sort((a,b)=>new Date(a.scheduledAt)-new Date(b.scheduledAt));
+    const el=document.getElementById('aMList');if(!el)return;
+    document.getElementById('aMt').textContent=ms.filter(m=>m.status==='upcoming').length;
+    el.innerHTML=ms.length?ms.map(m=>{const d=new Date(m.scheduledAt);return`<div class="mc"><div class="mc-dt"><div class="mc-day">${d.getDate()}</div><div class="mc-mon">${d.toLocaleString('default',{month:'short'})}</div></div><div class="mc-info" style="flex:1"><div class="mc-tl">${m.topic}</div><div class="mc-mt">👤 ${m.studentName} · 🕐 ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · 📍 ${m.location}</div></div><span class="badge bg" style="margin-right:8px">Upcoming</span><button class="btn-d" onclick="delMeet('${m.id}')">✕</button></div>`}).join(''):'<div style="text-align:center;padding:50px;color:var(--mu)"><div style="font-size:44px;margin-bottom:14px">📅</div><p>No meetings yet.</p></div>';
+  }catch{}
+}
+async function delMeet(id){try{await api('DELETE','/meetings/'+id);await loadAMeets();toast('🗑️','Meeting removed')}catch(e){toast('❌',e.message)}}
+
+async function loadRep(){
+  try{
+    const ov=await api('GET','/waste/admin/overview');
+    if(rC1)rC1.destroy();
+    rC1=new Chart(document.getElementById('rC1'),{type:'bar',data:{labels:ov.daily.map(d=>new Date(d.day).toLocaleDateString('en',{weekday:'short'})),datasets:[{label:'Avg g',data:ov.daily.map(d=>parseFloat(d.avg_grams)),backgroundColor:'rgba(93,235,106,.55)',borderColor:'#5deb6a',borderWidth:1,borderRadius:5}]},options:cO()});
+    if(rC2)rC2.destroy();
+    rC2=new Chart(document.getElementById('rC2'),{type:'doughnut',data:{labels:ov.byMeal.map(m=>m.meal_type.charAt(0).toUpperCase()+m.meal_type.slice(1)),datasets:[{data:ov.byMeal.map(m=>parseFloat(m.avg_grams)),backgroundColor:['rgba(85,201,240,.65)','rgba(93,235,106,.65)','rgba(240,176,85,.65)'],borderColor:['#55c9f0','#5deb6a','#f0b055'],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#637a66',padding:14},position:'bottom'}}}});
+  }catch{}
+}
+
+let tT;
+function toast(icon,msg){document.getElementById('tI').textContent=icon;document.getElementById('tM').textContent=msg;const el=document.getElementById('toast');el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),3200)}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('loginPage').style.display!=='none')doLogin();if(e.key==='Escape'){closeM();closeSB()}});
+
+boot();
+</script>
+</body>
+</html>

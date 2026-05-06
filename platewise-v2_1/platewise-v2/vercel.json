@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "outputDirectory": "frontend/public",
+  "functions": {
+    "api/**/*.js": { "runtime": "nodejs18.x" }
+  },
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/(.*)",     "dest": "/frontend/public/index.html" }
+  ]
+}
